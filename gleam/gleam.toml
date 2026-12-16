@@ -14,7 +14,7 @@ gleam_stdlib = ">= 0.66.0 and < 2.0.0"
 gleam_erlang = ">= 1.0.0 and < 2.0.0"
 gleam_otp = ">= 1.0.0 and < 2.0.0"
 glquic = { path = "../../erlang_quic/gleam" }
-webtransport = ">= 0.4.1 and < 0.5.0"
+webtransport = { path = "../gleam_pkg" }
 
 [dev-dependencies]
 gleeunit = ">= 1.0.0 and < 2.0.0"
