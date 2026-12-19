@@ -1,0 +1,24 @@
+name = "glwebtransport"
+version = "0.1.0"
+licences = ["Apache-2.0"]
+description = "Gleam bindings for erlang-webtransport — WebTransport over HTTP/3 and HTTP/2"
+
+# This package wraps the `webtransport` Erlang application (published to Hex
+# by the same author). Gleam compiles it via rebar3 automatically. It layers
+# on `glquic` the same way `webtransport` layers on `quic`, reusing glquic's
+# QUIC-level types. The version tracks the parent repository's releases.
+gleam = ">= 1.5.0"
+
+[dependencies]
+gleam_stdlib = ">= 0.66.0 and < 2.0.0"
+gleam_erlang = ">= 1.0.0 and < 2.0.0"
+gleam_otp = ">= 1.0.0 and < 2.0.0"
+glquic = { path = "../../erlang_quic/gleam" }
+webtransport = { path = "../gleam_pkg" }
+
+[dev-dependencies]
+gleeunit = ">= 1.0.0 and < 2.0.0"
+
+[[links]]
+title = "Repository"
+href = "https://github.com/benoitc/erlang-webtransport"

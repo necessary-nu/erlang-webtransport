@@ -510,7 +510,20 @@ do_send(StreamId, Data, Fin,
                     _ = emit_data_blocked(StateData, SessMax),
                     {error, flow_control_blocked};
                 false ->
-                    case webtransport_stream:send(Stream, Data) of
+                    %% On h3, QUIC enforces per-stream flow control natively (there are
+                    %% no WT_MAX_STREAM_DATA capsules), so do not stall sends at the
+                    %% static h2 initial stream window.
+                    StreamForSend = case Transport of
+                        h3 ->
+                            Needed = webtransport_stream:bytes_sent(Stream) + DataSize,
+                            case Needed > webtransport_stream:send_window(Stream) of
+                                true -> webtransport_stream:update_send_window(Stream, Needed);
+                                false -> Stream
+                            end;
+                        _ ->
+                            Stream
+                    end,
+                    case webtransport_stream:send(StreamForSend, Data) of
                         {ok, ToSend, Stream1} ->
                             maybe_emit_stream_data_blocked(Transport, StreamId, Stream1, StateData),
                             ok = transport_send(StreamId, ToSend, Fin, StateData),
@@ -760,13 +773,23 @@ handle_incoming_capsule(Unknown, _StateData) ->
      iolist_to_binary(io_lib:format("unknown capsule: ~p", [Unknown]))}.
 
 handle_incoming_stream_data(StreamId, Data, Fin,
-                             #data{streams = Streams, handler = Handler,
-                                   handler_state = HState,
+                             #data{streams = Streams, transport = Transport,
+                                   handler = Handler, handler_state = HState,
                                    bytes_received = SessRecv} = StateData) ->
     case maps:find(StreamId, Streams) of
         {ok, Stream} ->
             Type = webtransport_stream:type(Stream),
-            case webtransport_stream:receive_data(Stream, Data) of
+            StreamForRecv = case Transport of
+                h3 ->
+                    Needed = webtransport_stream:bytes_received(Stream) + byte_size(Data),
+                    case Needed > webtransport_stream:recv_window(Stream) of
+                        true -> webtransport_stream:update_recv_window(Stream, Needed);
+                        false -> Stream
+                    end;
+                _ ->
+                    Stream
+            end,
+            case webtransport_stream:receive_data(StreamForRecv, Data) of
                 {ok, Stream1} ->
                     Stream2 = case Fin of
                         true ->
