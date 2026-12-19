@@ -1354,11 +1354,15 @@ build_h3_connect_opts(Opts) ->
 
 %% Build the `quic_opts' map for a client h3 connect. Threads the optional
 %% IPv6 / Happy Eyeballs controls and a stored 0-RTT `session_ticket' through
-%% to quic:connect/4 alongside the WebTransport transport defaults.
+%% to quic:connect/4 alongside the WebTransport transport defaults. The
+%% overall connect deadline is threaded as `connect_timeout' so the Happy
+%% Eyeballs race in quic:connect/4 honors the same budget as the post-connect
+%% H3 sync wait instead of falling back to the quic-level default.
 build_client_quic_opts(Opts) ->
     Base = #{
         max_datagram_frame_size => 65535,
-        reset_stream_at => true
+        reset_stream_at => true,
+        connect_timeout => maps:get(timeout, Opts, 30000)
     },
     PassThrough = [family, happy_eyeballs, connection_attempt_delay, session_ticket],
     lists:foldl(fun(Key, Acc) ->
