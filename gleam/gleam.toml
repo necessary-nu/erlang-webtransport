@@ -13,8 +13,8 @@ gleam = ">= 1.5.0"
 gleam_stdlib = ">= 0.66.0 and < 2.0.0"
 gleam_erlang = ">= 1.0.0 and < 2.0.0"
 gleam_otp = ">= 1.0.0 and < 2.0.0"
-glquic = { git = "git@github.com:necessary-nu/erlang_quic.git", ref = "main", path = "gleam" }
-webtransport = { git = "git@github.com:necessary-nu/erlang-webtransport.git", ref = "main", path = "gleam_pkg" }
+glquic = { git = "https://github.com/necessary-nu/erlang_quic.git", ref = "main", path = "gleam" }
+webtransport = { git = "https://github.com/necessary-nu/erlang-webtransport.git", ref = "main", path = "gleam_pkg" }
 
 [dev-dependencies]
 gleeunit = ">= 1.0.0 and < 2.0.0"
