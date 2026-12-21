@@ -1,6 +1,7 @@
 %% @doc PropEr property-based tests for webtransport_stream module.
 -module(prop_wt_stream).
 
+-ifdef(TEST).
 -include_lib("proper/include/proper.hrl").
 -include_lib("eunit/include/eunit.hrl").
 
@@ -324,3 +325,4 @@ reset_clears_send_buffer_property_test() ->
     ?assertEqual(true, proper:quickcheck(prop_reset_clears_send_buffer(), [
         {numtests, 200}, {to_file, user}
     ])).
+-endif.

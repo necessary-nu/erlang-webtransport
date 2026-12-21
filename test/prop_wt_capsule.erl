@@ -1,6 +1,7 @@
 %% @doc PropEr property-based tests for wt_h2_capsule module.
 -module(prop_wt_capsule).
 
+-ifdef(TEST).
 -include_lib("proper/include/proper.hrl").
 -include_lib("eunit/include/eunit.hrl").
 -include("webtransport.hrl").
@@ -204,3 +205,4 @@ wt_stream_helper_property_test() ->
     ?assertEqual(true, proper:quickcheck(prop_wt_stream_helper(), [
         {numtests, 200}, {to_file, user}
     ])).
+-endif.
